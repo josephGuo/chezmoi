@@ -50,7 +50,7 @@ import (
 	"chezmoi.io/chezmoi/v2/internal/chezmoierrors"
 	"chezmoi.io/chezmoi/v2/internal/chezmoigit"
 	"chezmoi.io/chezmoi/v2/internal/chezmoilog"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 // defaultSentinel is a string value used to indicate that the default value
@@ -220,7 +220,6 @@ type Config struct {
 
 	// Command configurations, not settable in the config file.
 	age             ageCmdConfig
-	ageKeygen       ageKeygenCmdConfig
 	apply           applyCmdConfig
 	archive         archiveCmdConfig
 	chattr          chattrCmdConfig
@@ -1073,9 +1072,9 @@ CONFIG_DIR:
 			return chezmoi.EmptyAbsPath, err
 		}
 
-		dirEntryNames := chezmoiset.NewWithCapacity[string](len(dirEntries))
+		dirEntryNames := set.Of[string]()
 		for _, dirEntry := range dirEntries {
-			dirEntryNames.Add(dirEntry.Name())
+			dirEntryNames.Insert(dirEntry.Name())
 		}
 
 		var names []string
@@ -1560,9 +1559,9 @@ func (c *Config) findConfigTemplate() (*configTemplate, error) {
 		return nil, err
 	}
 
-	dirEntryNames := chezmoiset.NewWithCapacity[chezmoi.RelPath](len(dirEntries))
+	dirEntryNames := set.Of[chezmoi.RelPath]()
 	for _, dirEntry := range dirEntries {
-		dirEntryNames.Add(chezmoi.NewRelPath(dirEntry.Name()))
+		dirEntryNames.Insert(chezmoi.NewRelPath(dirEntry.Name()))
 	}
 
 	var configTemplates []*configTemplate //nolint:prealloc
